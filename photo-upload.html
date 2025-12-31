@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>木人艸 現場回報系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .preview-img { width: 100%; height: 180px; object-fit: cover; border-radius: 8px; display: none; }
+        .upload-card { border: 2px dashed #ccc; padding: 15px; text-align: center; border-radius: 12px; margin-bottom: 20px; transition: 0.3s; }
+        .upload-card.has-file { border-color: #4CAF50; background-color: #f0fdf4; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased p-4">
+
+    <header class="mb-8">
+        <h1 class="text-2xl font-bold text-center text-green-800">木人艸 攝影規格化系統</h1>
+        <p class="text-sm text-center text-gray-500">現場業務專用：拍完三張即可收工</p>
+    </header>
+
+    <form id="uploadForm" class="max-w-md mx-auto">
+        <div class="mb-6">
+            <label class="block text-sm font-semibold mb-2 italic text-gray-600">Step 1. 基本資訊</label>
+            <input type="text" id="eventName" name="eventName" placeholder="輸入活動名稱 (例：台電頒獎典禮)" required
+                class="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+
+        <hr class="my-6 border-gray-200">
+
+        <div class="mb-4">
+            <label class="block text-sm font-semibold mb-2">Step 2. 全景 (B2B 專業感)</label>
+            <div class="upload-card" id="card-p">
+                <p class="text-xs text-gray-400 mb-2">📸 手機拿高，包含餐檯與空間關係</p>
+                <img id="prev-p" class="preview-img mb-2">
+                <input type="file" id="photo-p" name="photo-p" accept="image/*" capture="camera" class="hidden" onchange="preview(this, 'prev-p', 'card-p')">
+                <button type="button" onclick="document.getElementById('photo-p').click()" class="bg-white border border-gray-300 px-4 py-2 rounded-md shadow-sm text-sm">拍攝 / 選擇照片</button>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-sm font-semibold mb-2">Step 3. 特寫 (B2C 食慾感)</label>
+            <div class="upload-card" id="card-d">
+                <p class="text-xs text-gray-400 mb-2">📸 靠近單一菜色，找光對焦</p>
+                <img id="prev-d" class="preview-img mb-2">
+                <input type="file" id="photo-d" name="photo-d" accept="image/*" capture="camera" class="hidden" onchange="preview(this, 'prev-d', 'card-d')">
+                <button type="button" onclick="document.getElementById('photo-d').click()" class="bg-white border border-gray-300 px-4 py-2 rounded-md shadow-sm text-sm">拍攝 / 選擇照片</button>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <label class="block text-sm font-semibold mb-2">Step 4. 互動 (體驗溫度)</label>
+            <div class="upload-card" id="card-i">
+                <p class="text-xs text-gray-400 mb-2">📸 捕捉夾菜、擺盤中的手部動作</p>
+                <img id="prev-i" class="preview-img mb-2">
+                <input type="file" id="photo-i" name="photo-i" accept="image/*" capture="camera" class="hidden" onchange="preview(this, 'prev-i', 'card-i')">
+                <button type="button" onclick="document.getElementById('photo-i').click()" class="bg-white border border-gray-300 px-4 py-2 rounded-md shadow-sm text-sm">拍攝 / 選擇照片</button>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn" 
+            class="w-full bg-green-700 text-white py-4 rounded-xl font-bold text-lg shadow-lg active:scale-95 transition">
+            上傳雲端並回報
+        </button>
+    </form>
+
+    <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center">
+        <div class="bg-white p-6 rounded-lg text-center">
+            <p class="animate-pulse">上傳中，請勿關閉視窗...</p>
+        </div>
+    </div>
+
+    <script>
+        function preview(input, prevId, cardId) {
+            const preview = document.getElementById(prevId);
+            const card = document.getElementById(cardId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    card.classList.add('has-file');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.getElementById('uploadForm').onsubmit = function(e) {
+            e.preventDefault();
+            document.getElementById('loading').classList.remove('hidden');
+            
+            // 這裡串接你的 Google Apps Script 後端
+            // google.script.run.withSuccessHandler(success).uploadFiles(this);
+            
+            // 模擬上傳成功
+            setTimeout(() => {
+                alert('上傳成功！照片已自動歸檔至 2026 素材庫。');
+                document.getElementById('loading').classList.add('hidden');
+                this.reset();
+                document.querySelectorAll('.preview-img').forEach(img => img.style.display = 'none');
+                document.querySelectorAll('.upload-card').forEach(c => c.classList.remove('has-file'));
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
